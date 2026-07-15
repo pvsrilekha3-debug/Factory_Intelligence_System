@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | Factory Intelligence System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="login-body">
+    <div class="login-shell">
+        <div class="login-card">
+            <div class="login-badge">Factory Intelligence</div>
+            <h1>Welcome back</h1>
+            <p>Login with your name to access the AI dashboard.</p>
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="flash-message">
+                        {{ messages[0] }}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            <form action="/login" method="POST" class="login-form">
+                <label class="floating-label login-label">
+                    <input type="text" name="username" placeholder=" " autocomplete="off" required />
+                    <span>Name</span>
+                </label>
+                <button type="submit" class="button button-primary login-submit">Login</button>
+            </form>
+            <p class="login-footnote">No password needed for this demo. Your name appears in the sidebar after login.</p>
+        </div>
+    </div>
+</body>
+</html>

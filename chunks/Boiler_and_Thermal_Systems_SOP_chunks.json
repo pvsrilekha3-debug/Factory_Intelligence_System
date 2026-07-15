@@ -1,0 +1,7 @@
+{
+    "filename": "Boiler_and_Thermal_Systems_SOP.pdf",
+    "chunks": [
+        "STANDARD OPERATING PROCEDURES: MAIN STATION BOILERS\nSYSTEM DIAGNOSTIC CODE: E-402 - CORE OVERHEATING DETECTED\nProtocol Action Step 1: If the internal core temperature reads above 180 degrees,\noperators must immediately engage the primary auxiliary coolant valve lines.\nDo not attempt to vent pressure valves manually during an active E-402 thermal spike.",
+        "ROBOTIC ASSEMBLY LINE INTERFACES - SAFETY CODES\nALARM SYSTEM CODE: ERR-901 - MECHANICAL AXIS MISALIGNMENT\nProtocol Action Step 1: Disengage hydraulic pressure arrays immediately.\nInitiate emergency safe-stop sequence E-Stop 4 from the primary control floor panel.\nRecalibrate the structural arm axes using the physical laser diagnostic alignment kit."
+    ]
+}

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factory Intelligence System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <div class="background-glow"></div>
+        <aside class="sidebar">
+            <div class="profile-card">
+                <div class="profile-avatar">{{ username[0]|upper if username else 'U' }}</div>
+                <div>
+                    <span class="profile-label">Logged in as</span>
+                    <strong>{{ username }}</strong>
+                </div>
+            </div>
+            <div class="brand">
+                <span class="brand-mark">F</span>
+                <div>
+                    <h1>Factory Intelligence</h1>
+                    <p>Smart manufacturing insights</p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-link {% if not answer %}active{% endif %}" data-section="dashboard">📊 Dashboard</button>
+                <button class="nav-link" data-section="documents">📄 Documents</button>
+                <button class="nav-link {% if answer %}active{% endif %}" data-section="assistant">🤖 AI Assistant</button>
+                <button class="nav-link" data-section="settings">⚙️ Settings</button>
+            </nav>
+            <div class="status-panel">
+                <p class="status-label">System Status</p>
+                <div class="status-chip success">Live</div>
+                <div class="status-chip">Connected</div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="app-header">
+                <div>
+                    <p class="eyebrow">AI-powered manufacturing assistant</p>
+                    <h2>Factory Intelligence System</h2>
+                </div>
+                <div class="header-actions">
+                    <div class="glow-badge">{{ document_count }} docs</div>
+                    <div class="glow-badge">{{ active_alarms }} alarms</div>
+                </div>
+            </header>
+
+            <section class="overview-grid" data-section="dashboard" {% if answer %}hidden{% endif %}>
+                <article class="metric-card pulse-card">
+                    <span class="metric-title">Documents</span>
+                    <strong>{{ document_count }}</strong>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-title">Active Alarms</span>
+                    <strong>{{ active_alarms }}</strong>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-title">Incidents</span>
+                    <strong>{{ incidents }}</strong>
+                </article>
+            </section>
+
+            <section class="panel upload-panel" data-section="dashboard" {% if answer %}hidden{% endif %}>
+                <div class="panel-heading">
+                    <div>
+                        <h3>Upload Documents</h3>
+                        <p>Drag and drop a PDF or select one to import SOPs and manuals.</p>
+                    </div>
+                    <span class="tag">PDF only</span>
+                </div>
+                <form id="upload-form" action="/upload" method="POST" enctype="multipart/form-data" class="dropzone">
+                    <input id="file-input" type="file" name="file" accept=".pdf" hidden required>
+                    <div class="dropzone-content">
+                        <p>Drop file here or click to browse</p>
+                        <span>Fast upload with AI-ready extraction</span>
+                    </div>
+                    <button type="button" class="button button-secondary" id="choose-file">Choose file</button>
+                    <button type="submit" class="button button-primary">Upload PDF</button>
+                </form>
+            </section>
+
+            <section class="panel files-panel" data-section="documents" hidden>
+                <div class="panel-heading">
+                    <h3>Uploaded Documents</h3>
+                    <p>Manage your library of uploaded manuals and SOPs.</p>
+                </div>
+                <div class="file-list">
+                    {% for file in files %}
+                    <div class="file-item" data-filename="{{ file }}">
+                        <div class="file-meta">
+                            <span class="file-icon">📄</span>
+                            <div>
+                                <p class="file-name">{{ file }}</p>
+                                <span class="file-tag">Ready for AI search</span>
+                            </div>
+                        </div>
+                        <form action="/delete/{{ file }}" method="POST" class="delete-form">
+                            <button type="submit" class="button button-danger delete-btn">Delete</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <p>No documents uploaded yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="panel search-panel" data-section="assistant" {% if not answer %}hidden{% endif %}>
+                <div class="panel-heading">
+                    <h3>Ask the AI Assistant</h3>
+                    <p>Pose a question and get answers from your uploaded documentation.</p>
+                </div>
+                <form action="/search" method="POST" class="search-form">
+                    <label class="floating-label">
+                        <input type="text" name="query" required autocomplete="off">
+                        <span>Ask something about the uploaded documents...</span>
+                    </label>
+                    <button type="submit" class="button button-primary">Ask</button>
+                </form>
+            </section>
+
+            <section class="panel answer-panel" data-section="assistant" aria-live="polite" {% if not answer %}hidden{% endif %}>
+                <div class="panel-heading">
+                    <h3>AI Response</h3>
+                </div>
+                <div id="answer-card" class="answer-card" data-answer="{{ answer|e }}">
+                    {{ answer if answer else "Ask a question above to generate an analysis..." }}
+                </div>
+            </section>
+
+            <section class="panel settings-panel" data-section="settings" hidden>
+                <div class="panel-heading">
+                    <h3>Settings</h3>
+                    <p>Personalize your workspace and manage your session.</p>
+                </div>
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <span>Signed in as</span>
+                        <strong>{{ username }}</strong>
+                    </div>
+                    <div class="settings-card">
+                        <span>Theme</span>
+                        <strong>Dark / Ocean</strong>
+                    </div>
+                </div>
+                <div class="settings-actions">
+                    <a href="/logout" class="button button-secondary">Logout</a>
+                    <button type="button" class="button button-primary" id="acknowledge-btn">Acknowledge alarms</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
